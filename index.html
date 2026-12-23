@@ -136,14 +136,14 @@ body.lk header,body.lk main,body.lk footer,body.lk #md{display:none}
 <div id="md" role="dialog" aria-modal="true" aria-label="Lance"><div class="box">
   <div class="vd" id="vdw"><video id="vv" controls playsinline preload="metadata"></video><iframe id="fr" allow="autoplay; fullscreen" allowfullscreen title="Vídeo do lance"></iframe></div>
   <div class="in"><div class="t"><div class="jg" id="mj"></div><div class="mt" id="mm"></div><div class="tx" id="mt"></div></div>
-  <div class="nav"><button id="pv" aria-label="Anterior">← Anterior</button><button id="nx" aria-label="Próximo">Próximo →</button><a id="ab" rel="noopener">⬇ Com marcação</a><a id="ab2" rel="noopener">⬇ Sem marcação</a><button id="fc">Fechar ✕</button></div></div>
+  <div class="nav"><button id="pv" aria-label="Anterior">← Anterior</button><button id="nx" aria-label="Próximo">Próximo →</button><a id="ab" rel="noopener">⬇ Com seta</a><a id="ab2" rel="noopener">⬇ Sem seta</a><button id="fc">Fechar ✕</button></div></div>
 </div></div>
 <script>
 const SALT=Uint8Array.from(atob('7RyOx8aGCFON1Q3HxvIFdw=='),c=>c.charCodeAt(0));let KEY=null,D=null,TK=0;const URLS={};
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:SALT,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(u){const r=await fetch(u);if(!r.ok)throw new Error('http');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
 async function blobUrl(kind,id){const k=kind+id;if(!URLS[k]){const buf=await dec(kind+'/'+id+'.bin');URLS[k]=URL.createObjectURL(new Blob([buf],{type:kind!=='p'?'video/mp4':'image/jpeg'}))}return URLS[k]}
-async function baixar(id,el,kind){kind=kind||'v';const t=el.textContent;el.textContent='Preparando…';try{const u=await blobUrl(kind,id);const l=document.createElement('a');l.href=u;l.download=id+(kind==='s'?'_sem_marcacao':'')+'.mp4';document.body.appendChild(l);l.click();l.remove()}catch(_){}el.textContent=t}
+async function baixar(id,el,kind){kind=kind||'v';const t=el.textContent;el.textContent='Preparando…';try{const u=await blobUrl(kind,id);const l=document.createElement('a');l.href=u;l.download=D.lances.find(x=>x.id===id).fn+(kind==='s'?'_sem-seta':'')+'.mp4';document.body.appendChild(l);l.click();l.remove()}catch(_){}el.textContent=t}
 async function iniciar(){D=JSON.parse(new TextDecoder().decode(await dec('d.bin')));
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NOME=Object.fromEntries(D.tipos),ORD=D.tipos.map(t=>t[0]);
@@ -169,8 +169,8 @@ const est=n=>n?'★'.repeat(n)+'<u>'+'★'.repeat(5-n)+'</u>':'';
 const baixa=x=>'#';
 function card(x){
   const i=vis.indexOf(x);
-  return `<article class="c"><button class="op" data-i="${i}"><div class="th"><img loading="lazy" decoding="async" alt="" data-p="${x.id}" onerror="this.remove()"><div class="pl"><span></span></div><span class="id">${x.id}</span></div>
-  <div class="bd"><div class="es">${est(x.s)}</div><div class="jg">${jogo(x)}</div><div class="mt">${dt(x.dt)} · ${esc(x.cp)}${tmp(x)?' · '+tmp(x):''}</div><div class="tx">${esc(x.tx)}</div></div></button><div class="dls"><a class="dl" href="#" data-dl="${x.id}">⬇ Com marcação</a><a class="dl" href="#" data-dl="${x.id}" data-k="s">⬇ Sem marcação</a></div></article>`;
+  return `<article class="c"><button class="op" data-i="${i}"><div class="th"><img loading="lazy" decoding="async" alt="" data-p="${x.id}" onerror="this.remove()"><div class="pl"><span></span></div></div>
+  <div class="bd"><div class="es">${est(x.s)}</div><div class="jg">${jogo(x)}</div><div class="mt">${dt(x.dt)} · ${esc(x.cp)}${tmp(x)?' · '+tmp(x):''}</div><div class="tx">${esc(x.tx)}</div></div></button><div class="dls"><a class="dl" href="#" data-dl="${x.id}">⬇ Com seta</a><a class="dl" href="#" data-dl="${x.id}" data-k="s">⬇ Sem seta</a></div></article>`;
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const im=e.target;blobUrl('p',im.dataset.p).then(u=>{im.src=u}).catch(()=>im.remove())}}),{rootMargin:'300px'});
 function posters(){document.querySelectorAll('img[data-p]:not([src])').forEach(im=>io.observe(im))}
